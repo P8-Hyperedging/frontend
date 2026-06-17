@@ -25,8 +25,10 @@ export function ServerTerminal() {
   let currentJob;
 
   useEffect(() => {
-    const backendOrigin = "http://127.0.0.1:8000";
+    const backendOrigin = import.meta.env.VITE_BASEMENT_PC_IP;
+    console.log(backendOrigin);
     const wsUrl = `${backendOrigin.replace(/^http/, "ws")}/ws`;
+    console.log(wsUrl);
 
     const socket = new WebSocket(wsUrl);
 
@@ -63,7 +65,7 @@ export function ServerTerminal() {
       <h3>{currentJob}</h3>
       <div className="mockup-code w-full h-160" ref={containerRef}>
         <pre data-prefix="$" className="text-primary">
-                  <code>Waiting for training to begin...</code>
+          <code>Waiting for training to begin...</code>
         </pre>
       </div>
     </>

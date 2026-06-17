@@ -185,7 +185,7 @@ function Fieldset({ parameter }: { parameter: Parameter }) {
             className="input w-full"
             min={parameter.min}
             max={parameter.max}
-            step="0.0001"
+            step="0.000001"
             defaultValue={parameter.default}
           />
         </fieldset>

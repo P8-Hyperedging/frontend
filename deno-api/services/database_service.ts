@@ -12,6 +12,7 @@ export async function get_client(): Promise<Client | null> {
       database: "yelp",
       hostname: Deno.env.get("DATABASE_IP"),
       port: 5432,
+      tls: { enabled: false },
     });
 
     try {

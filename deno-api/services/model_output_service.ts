@@ -1,4 +1,5 @@
 import { JsonResponse, NoConnectionResponse } from "../responses.ts";
+import { Data, DataAcc } from "@shared/results.ts";
 import { get_client } from "./database_service.ts";
 import { Parameter, SelectParameter } from "@shared/input_types.ts";
 import { Logger } from "@deno-library/logger";
@@ -164,4 +165,100 @@ export async function outputMetricsToDb(output: ModelOutput) {
     ],
   );
   console.log(`Successfully inserted model output for job ${output.job_id}`);
+}
+
+export async function resultsSpeedData() {
+  const client = await get_client();
+  const results = await client?.queryObject(
+    `
+WITH renamed AS (
+  SELECT
+    seed,
+    duration,
+    CASE 
+      WHEN duration < 50 AND model_name = 'qhgnn' THEN 'FastQHGNN'
+      ELSE model_name
+    END AS model_name
+  FROM jobs
+  WHERE seed >= 2000 AND seed <= 2009
+)
+SELECT
+  seed,
+  model_name,
+  AVG(duration) as duration
+FROM renamed
+GROUP BY model_name, seed;
+    `,
+  );
+
+  const resultsParsed = results?.rows
+    .map((row) => Data.parse(row))
+    .map((parsed) => {
+      switch (parsed.model_name) {
+        case "moonlab":
+          parsed.model_name = "HGNNF";
+          break;
+        case "allset":
+          parsed.model_name = "AllSet";
+          break;
+        case "qhgnn":
+          parsed.model_name = "QHGNN";
+          break;
+        default:
+          return parsed;
+      }
+      return parsed;
+    });
+
+  return JsonResponse(resultsParsed);
+}
+
+export async function resultsAccData() {
+  const client = await get_client();
+  const results = await client?.queryObject(
+    `
+WITH renamed AS (
+  SELECT
+    jobs.seed,
+    duration,
+    model_output.test_acc,
+    CASE 
+      WHEN duration < 50 AND jobs.model_name = 'qhgnn' THEN 'FastQHGNN'
+      ELSE jobs.model_name
+    END AS model_name
+  FROM jobs
+  LEFT JOIN model_output ON jobs.id = model_output.job_id
+  WHERE jobs.seed >= 2000 AND jobs.seed <= 2009
+)
+SELECT
+  seed,
+  model_name,
+  avg(test_acc) AS test_acc
+FROM renamed
+GROUP BY model_name, seed, test_acc
+ORDER BY model_name DESC;
+    `,
+  );
+
+  const resultsParsed = results?.rows
+    .map((row) => DataAcc.parse(row))
+    .map((parsed) => {
+      switch (parsed.model_name) {
+        case "moonlab":
+          parsed.model_name = "HGNNF";
+          break;
+        case "allset":
+          parsed.model_name = "AllSet";
+          break;
+        case "qhgnn":
+          parsed.model_name = "QHGNN";
+          break;
+        default:
+          return parsed;
+      }
+      return parsed;
+    });
+  console.log("result", resultsParsed);
+
+  return JsonResponse(resultsParsed);
 }

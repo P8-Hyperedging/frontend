@@ -10,6 +10,8 @@ import {
   get_model_names,
   get_model_outputs,
   get_parameters,
+  resultsAccData,
+  resultsSpeedData,
 } from "./services/model_output_service.ts";
 import { NotFound } from "./responses.ts";
 import { WebSocketBridge } from "./services/websocket_bridge.ts";
@@ -30,6 +32,8 @@ router.registerGetRoute("/api/get-parameters", get_parameters);
 router.registerGetRoute("/api/get-model-names", get_model_names);
 router.registerPostRoute("/api/train", post_train);
 router.registerGetRoute("/api/get-box-plot-data", get_box_plot_data);
+router.registerGetRoute("/api/results-data", resultsSpeedData);
+router.registerGetRoute("/api/results-acc-data", resultsAccData);
 router.registerGetRoute(
   "/api/get-hyperparameter-data",
   get_hyperparameter_tuning_data,
